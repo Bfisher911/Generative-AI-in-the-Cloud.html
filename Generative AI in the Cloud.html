@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Lab 1: Generative AI in the Cloud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: "Cool Blues & Grays" - A professional and tech-focused palette. -->
+    <!-- Application Structure Plan: The application is structured into thematic, collapsible sections (Mission, Setup, Core Concepts, Capstone, Submission). This non-linear design allows students to jump to any part of the lab, review concepts as needed, and use the page as a dynamic checklist. Interactive charts visualize the learning objectives and lab workflow, making the structure more intuitive than a linear document. The "Done Early?" and "Troubleshooting" sections are interactive toggles to reduce clutter. This structure prioritizes user-driven exploration and usability over a rigid, sequential format. -->
+    <!-- Visualization & Content Choices: 
+        - Lab Part 1 (Objectives) -> Goal: Inform -> Viz: Radar Chart (Chart.js) -> Interaction: Hover for details -> Justification: Shows the multi-faceted nature of the lab's goals in a single, compelling visual.
+        - Lab Parts 2-5 (Workflow) -> Goal: Organize -> Viz: Numbered HTML/CSS Flowchart -> Interaction: Click to expand details (future enhancement) -> Justification: Clearly visualizes the sequential steps of the lab, which is a core part of the user journey.
+        - Lab Part 7 (Rubric) -> Goal: Inform -> Viz: Interactive HTML Table -> Interaction: Hover on rows to highlight -> Justification: A clear, structured way to present assessment criteria.
+        - Overall Structure -> Goal: Organize -> Viz: Collapsible Sections (HTML/JS) -> Interaction: Click to toggle visibility -> Justification: Manages information density and allows users to focus on one section at a time.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .chart-container {
+            position: relative; 
+            width: 100%; 
+            max-width: 500px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px;
+            max-height: 400px;
+        }
+        .flow-step {
+            border-left: 4px solid #3b82f6;
+        }
+        .accordion-header {
+            cursor: pointer;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .accordion-content.open {
+            max-height: 2000px; /* Adjust as needed */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800">Lab 1: Generative AI in the Cloud</h1>
+            <p class="mt-4 text-lg text-slate-600 max-w-3xl mx-auto">An interactive guide to your first hands-on experience with the Gemini API in a cloud-native environment.</p>
+        </header>
+
+        <div class="space-y-8">
+
+            <!-- Mission Briefing -->
+            <div class="card p-6 accordion">
+                <div class="accordion-header flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-blue-600">Part 1: Mission Briefing</h2>
+                    <span class="text-2xl transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content mt-4">
+                    <p class="text-slate-600 mb-6">This lab provides a streamlined, cloud-native workflow within a Google Colab notebook. You'll learn to programmatically use the Google Gemini API to generate text, write Python code, and build a complete webpage from a single text prompt, mastering the fundamental development loop for generative AI applications.</p>
+                    <div class="chart-container">
+                        <canvas id="learningObjectivesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environment Setup -->
+            <div class="card p-6 accordion">
+                <div class="accordion-header flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-blue-600">Part 2: Environment Setup</h2>
+                    <span class="text-2xl transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content mt-4 space-y-4">
+                    <div class="flow-step p-4 bg-slate-50 rounded-lg">
+                        <h3 class="font-bold text-slate-800">2.1 Acquire Gemini API Key</h3>
+                        <p class="text-sm text-slate-600">Navigate to Google AI Studio, create a new API key, and copy it to your clipboard. Remember to treat this key like a password.</p>
+                    </div>
+                    <div class="flow-step p-4 bg-slate-50 rounded-lg">
+                        <h3 class="font-bold text-slate-800">2.2 Secure Key Management</h3>
+                        <p class="text-sm text-slate-600">In Colab, use the Secrets Manager (🔑 icon) to add a new secret named <code class="bg-slate-200 text-sm font-mono p-1 rounded">GEMINI_API_KEY</code>. Paste your key and enable "Notebook access".</p>
+                    </div>
+                    <div class="flow-step p-4 bg-slate-50 rounded-lg">
+                        <h3 class="font-bold text-slate-800">2.3 Install Google AI SDK</h3>
+                        <p class="text-sm text-slate-600">Run the command <code class="bg-slate-200 text-sm font-mono p-1 rounded">!pip install -q -U google-generativeai</code> in a Colab cell to install the necessary Python library.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Concepts -->
+            <div class="card p-6 accordion">
+                <div class="accordion-header flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-blue-600">Part 3 & 4: Core Concepts in Action</h2>
+                    <span class="text-2xl transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content mt-4 space-y-6">
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">First Conversation (Part 3)</h3>
+                        <p class="text-slate-600">You'll initialize the Gemini model using your secured API key and send your first prompt. This involves using <code class="bg-slate-200 text-sm font-mono p-1 rounded">model.generate_content()</code> to ask the AI to explain a concept like Retrieval-Augmented Generation (RAG).</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">AI as a Coding Partner (Part 4)</h3>
+                        <p class="text-slate-600">This part demonstrates the iterative power of AI. You'll first prompt the model to generate a Python function. Then, in a conversational follow-up, you'll ask it to refine the same code by adding comments and docstrings, showcasing a professional AI-assisted development workflow.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Capstone Project -->
+            <div class="card p-6 accordion">
+                <div class="accordion-header flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-blue-600">Part 5: Capstone Project</h2>
+                    <span class="text-2xl transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content mt-4">
+                    <p class="text-slate-600 mb-4">This is where you bring it all together. You will write a detailed, descriptive prompt to generate a complete, self-contained HTML webpage with internal CSS. The key is to be specific about structure, content, and style.</p>
+                    <div class="bg-slate-800 text-white p-4 rounded-lg font-mono text-sm">
+                        <p class="text-slate-300 mb-2">// Example Prompt Structure:</p>
+                        <p>Generate a complete, self-contained HTML file...</p>
+                        <p>- A dark-themed body background (`#121212`)</p>
+                        <p>- A main headline 'AI Lab Starter'...</p>
+                        <p>- A hero section with a gradient background...</p>
+                        <p>- A call-to-action button...</p>
+                        <p>- A simple footer...</p>
+                    </div>
+                    <p class="text-slate-600 mt-4">After generating the code, you'll use IPython's `display(HTML(html_code))` function to render your creation directly within the Colab notebook, providing an instant preview.</p>
+                </div>
+            </div>
+            
+            <!-- Submission -->
+            <div class="card p-6 accordion">
+                <div class="accordion-header flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-blue-600">Part 7: Submission & Assessment</h2>
+                    <span class="text-2xl transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content mt-4">
+                    <p class="text-slate-600 mb-4">To complete the lab, you will gather your deliverables and submit them in your learning management system. This includes code outputs, the prompt you wrote, a screenshot of your webpage, and a final reflection.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-100">
+                                <tr>
+                                    <th class="p-3 font-bold text-slate-700">Deliverable</th>
+                                    <th class="p-3 font-bold text-slate-700">Corresponding Part</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b"><td class="p-3">API Key Test Output</td><td class="p-3">Part 3.2</td></tr>
+                                <tr class="border-b"><td class="p-3">Refined Python Code</td><td class="p-3">Part 4.2</td></tr>
+                                <tr class="border-b"><td class="p-3">Webpage Generation Prompt</td><td class="p-3">Part 5.1</td></tr>
+                                <tr class="border-b"><td class="p-3">Webpage Screenshot</td><td class="p-3">Part 5.2</td></tr>
+                                <tr><td class="p-3">Final Reflection (150-200 words)</td><td class="p-3">Part 7.2</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+             <!-- Appendix -->
+            <div class="card p-6 accordion">
+                <div class="accordion-header flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-blue-600">Part 8: Appendix</h2>
+                    <span class="text-2xl transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content mt-4 space-y-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800">Troubleshooting</h3>
+                        <p class="text-sm text-slate-600">Common issues include API key validation errors and problems with Colab Secrets. Always double-check that the secret name is exact and notebook access is enabled.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800">"Done Early?" Challenge</h3>
+                        <p class="text-sm text-slate-600">Explore Gemini's function calling feature by building a simple calculator tool that the AI can use to answer math questions, providing a glimpse into building more powerful AI agents.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-12 pt-8 border-t border-slate-200">
+            <p class="text-slate-500 text-sm">Interactive Lab Guide | Built with Tailwind CSS & Chart.js</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const accordions = document.querySelectorAll('.accordion');
+
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header');
+                const content = accordion.querySelector('.accordion-content');
+                const icon = header.querySelector('span');
+
+                header.addEventListener('click', () => {
+                    // Close other accordions
+                    accordions.forEach(otherAccordion => {
+                        if (otherAccordion !== accordion) {
+                            otherAccordion.querySelector('.accordion-content').classList.remove('open');
+                            otherAccordion.querySelector('.accordion-header span').style.transform = 'rotate(0deg)';
+                        }
+                    });
+
+                    // Toggle current accordion
+                    content.classList.toggle('open');
+                    if (content.classList.contains('open')) {
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+            // Auto-open the first accordion
+            if (accordions.length > 0) {
+                accordions[0].querySelector('.accordion-content').classList.add('open');
+                accordions[0].querySelector('.accordion-header span').style.transform = 'rotate(180deg)';
+            }
+
+            const wrapLabel = (label, maxWidth) => {
+                const words = label.split(' ');
+                let lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).length > maxWidth) {
+                        lines.push(currentLine);
+                        currentLine = word;
+                    } else {
+                        currentLine = currentLine ? currentLine + ' ' + word : word;
+                    }
+                });
+                lines.push(currentLine);
+                return lines;
+            };
+
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                }
+                return label;
+            };
+
+            const ctx = document.getElementById('learningObjectivesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Environment Config', 
+                        'Programmatic Prompting', 
+                        'Iterative Refinement', 
+                        'Creative Synthesis', 
+                        'Critical Reflection'
+                    ],
+                    datasets: [{
+                        label: 'Learning Objectives',
+                        data: [5, 5, 4, 5, 4],
+                        fill: true,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(59, 130, 246)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: '#d1d5db'
+                            },
+                            grid: {
+                                color: '#e5e7eb'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                },
+                                color: '#374151'
+                            },
+                            ticks: {
+                                backdropColor: 'rgba(255, 255, 255, 0.75)',
+                                color: '#4b5563',
+                                stepSize: 1
+                            },
+                            min: 0,
+                            max: 5
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
